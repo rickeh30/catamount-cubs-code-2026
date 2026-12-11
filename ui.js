@@ -1,351 +1,355 @@
 
-/*
- * CATAMOUNT CUBS CODE 2026
- * Reusable dashboard UI
- * Vanilla JavaScript - No frameworks
- */
-
 const CubsUI = (() => {
     "use strict";
 
     let currentData = null;
     let activePage = "overview";
-    let searchQuery = "";
     let sortColumn = null;
     let sortDirection = 1;
+    let filteredRows = [];
 
-    const app = document.getElementById("app");
+    const pages = {
+        overview: "Overview",
+        visualizations: "Visualizations",
+        explorer: "Data Explorer",
+        findings: "Key Findings",
+        methodology: "Methodology"
+    };
 
-    function escapeHTML(value) {
-        return String(value ?? "").replace(/[&<>"']/g, char => ({
-            "&": "&amp;",
-            "<": "&lt;",
-            ">": "&gt;",
-            '"': "&quot;",
-            "'": "&#39;"
-        })[char]);
-    }
+    const icons = {
+        overview: "⌂",
+        visualizations: "▥",
+        explorer: "▤",
+        findings: "✦",
+        methodology: "◎"
+    };
 
     function mount() {
-        if (!app) {
-            throw new Error('Missing element: #app');
-        }
+        const app = document.getElementById("app");
+        if (!app || app.dataset.mounted === "true") return;
+
+        app.dataset.mounted = "true";
 
         app.innerHTML = `
-            <div class="dashboard">
-
+            <div class="app-shell">
                 <aside class="sidebar">
                     <div class="brand">
-                        <div class="brand-icon">V</div>
+                        <div class="brand-mark">V</div>
                         <div>
-                            <h2>VERMONT DATA LAB</h2>
-                            <span>CATAMOUNT CUBS CODE 2026</span>
+                            <div class="brand-name">Vermont Data Lab</div>
+                            <div class="brand-subtitle">Catamount Cubs Code 2026</div>
                         </div>
                     </div>
 
-                    <div class="nav-label">WORKSPACE</div>
+                    <div class="sidebar-label">Workspace</div>
 
-                    <nav class="navigation">
-                        <button class="nav-item active"
-                            data-page="overview">
-                            <span>▦</span> Overview
-                        </button>
-                        <button class="nav-item"
-                            data-page="visualizations">
-                            <span>◫</span> Visualizations
-                        </button>
-                        <button class="nav-item"
-                            data-page="explorer">
-                            <span>▤</span> Data Explorer
-                        </button>
-                        <button class="nav-item"
-                            data-page="findings">
-                            <span>✧</span> Key Findings
-                        </button>
-                        <button class="nav-item"
-                            data-page="methodology">
-                            <span>⌘</span> Methodology
-                        </button>
+                    <nav class="sidebar-nav">
+                        ${Object.entries(pages).map(([key, label]) => `
+                            <button class="nav-item ${key === "overview" ? "active" : ""}"
+                                    data-page="${key}">
+                                <span class="nav-icon">${icons[key]}</span>
+                                <span>${label}</span>
+                            </button>
+                        `).join("")}
                     </nav>
 
                     <div class="sidebar-bottom">
-                        <div class="status-indicator"></div>
-                        <div>
-                            <strong>Analysis workspace</strong>
-                            <span id="dataset-status">Awaiting dataset</span>
-                        </div>
+                        <strong>Data Analysis Workspace</strong>
+                        <p>Explore. Analyze. Discover.</p>
                     </div>
                 </aside>
 
-                <main class="main-content">
-
+                <main class="main-area">
                     <header class="topbar">
-                        <div>
-                            <span class="breadcrumb">
-                                CATAMOUNT CUBS / 2026
-                            </span>
-                            <h1 id="page-title">Overview</h1>
+                        <div class="breadcrumb">
+                            Workspace / <strong id="page-title">Overview</strong>
                         </div>
-
                         <div class="topbar-right">
-                            <span class="live-status">
-                                <span></span> DATA WORKSPACE
-                            </span>
+                            <div class="status-pill">
+                                <span class="status-dot"></span>
+                                <span id="dataset-status">Awaiting dataset</span>
+                            </div>
                         </div>
                     </header>
 
-                    <section class="page-section active"
-                        id="overview">
-
-                        <div class="welcome-section">
-                            <div>
-                                <span class="eyebrow">
-                                    VERMONT DATA INTELLIGENCE
-                                </span>
-                                <h2 id="project-title">
-                                    Discover what the data reveals.
-                                </h2>
-                                <p id="project-description">
-                                    An interactive exploration of
-                                    Vermont-related data.
+                    <div class="content">
+                        <section class="page-section active" id="page-overview">
+                            <div class="welcome-section">
+                                <div class="eyebrow">VERMONT DATA INSIGHTS</div>
+                                <h1 class="page-heading" id="welcome-title">
+                                    Discover the story<br>behind the data.
+                                </h1>
+                                <p class="page-description" id="welcome-description">
+                                    Upload a dataset to explore patterns, uncover meaningful
+                                    relationships, and turn raw information into clear insights.
                                 </p>
                             </div>
-                        </div>
 
-                        <div class="section-heading">
-                            <div>
-                                <h3>Key Metrics</h3>
-                                <p>Important measurements from the dataset.</p>
+                            <div class="stats-grid" id="stats-grid">
+                                ${emptyStats()}
                             </div>
-                        </div>
 
-                        <div class="stats-grid" id="stats-grid">
-                            ${thisEmptyState(
-                                "No metrics available",
-                                "Load and analyze a dataset to generate statistics."
-                            )}
-                        </div>
-
-                        <div class="section-heading">
-                            <div>
-                                <h3>Data Overview</h3>
-                                <p>Explore the most important patterns.</p>
-                            </div>
-                        </div>
-
-                        <div class="charts-grid">
-                            <div class="panel chart-panel">
-                                <div class="panel-heading">
-                                    <div>
-                                        <h3 id="main-chart-title">
-                                            Primary Analysis
-                                        </h3>
-                                        <p id="main-chart-description">
-                                            Chart will appear after analysis.
-                                        </p>
+                            <div class="dashboard-grid">
+                                <div class="panel">
+                                    <div class="panel-header">
+                                        <div>
+                                            <h2 class="section-heading" id="main-chart-title">
+                                                Dataset overview
+                                            </h2>
+                                            <p class="section-subtitle" id="main-chart-description">
+                                                Your primary data visualization will appear here.
+                                            </p>
+                                        </div>
+                                        <span class="panel-tag">OVERVIEW</span>
+                                    </div>
+                                    <div class="chart-wrap">
+                                        <canvas id="main-chart"></canvas>
+                                        <div id="chart-empty">
+                                            Upload a dataset to generate your first visualization.
+                                        </div>
                                     </div>
                                 </div>
-                                <div class="chart-container">
-                                    <canvas id="main-chart"></canvas>
-                                    <div class="empty-overlay"
-                                        id="chart-empty">
-                                        No chart data available.
+
+                                <div class="panel">
+                                    <div class="panel-header">
+                                        <div>
+                                            <h2 class="section-heading">Key observations</h2>
+                                            <p class="section-subtitle">What the data is telling us</p>
+                                        </div>
+                                    </div>
+                                    <div class="findings-list" id="overview-findings">
+                                        <div class="empty-state">
+                                            Your data findings will appear here.
+                                        </div>
                                     </div>
                                 </div>
                             </div>
+                        </section>
 
-                            <div class="panel findings-panel">
-                                <div class="panel-heading">
-                                    <div>
-                                        <h3>Important Findings</h3>
-                                        <p>Evidence from the dataset.</p>
-                                    </div>
+                        <section class="page-section" id="page-visualizations">
+                            <div class="page-intro">
+                                <div class="eyebrow">EXPLORE THE DATA</div>
+                                <h1 class="page-heading">Visualizations</h1>
+                                <p class="page-description">
+                                    Use visual evidence to understand patterns and relationships
+                                    in the dataset.
+                                </p>
+                            </div>
+                            <div id="visualization-content">
+                                <div class="panel empty-state">
+                                    Upload a dataset to generate visualizations.
                                 </div>
-                                <div id="overview-findings">
-                                    ${thisEmptyState(
-                                        "No findings yet",
-                                        "Findings will appear after analysis."
-                                    )}
+                            </div>
+                        </section>
+
+                        <section class="page-section" id="page-explorer">
+                            <div class="page-intro">
+                                <div class="eyebrow">RAW DATA</div>
+                                <h1 class="page-heading">Data Explorer</h1>
+                                <p class="page-description">
+                                    Search, inspect, and sort the records in your dataset.
+                                </p>
+                            </div>
+
+                            <div class="panel">
+                                <div class="explorer-toolbar">
+                                    <input class="search-input" id="table-search"
+                                           type="search"
+                                           placeholder="Search records...">
+                                    <span class="table-count" id="table-count">
+                                        No dataset loaded
+                                    </span>
+                                </div>
+
+                                <div class="table-container">
+                                    <table>
+                                        <thead id="table-head">
+                                            <tr><th>Dataset preview</th></tr>
+                                        </thead>
+                                        <tbody id="table-body">
+                                            <tr>
+                                                <td class="empty-state">
+                                                    Upload a dataset to view its records.
+                                                </td>
+                                            </tr>
+                                        </tbody>
+                                    </table>
                                 </div>
                             </div>
-                        </div>
-                    </section>
+                        </section>
 
-                    <section class="page-section" id="visualizations">
-                        <div class="section-heading">
-                            <div>
-                                <h3>Data Visualizations</h3>
-                                <p>Explore relationships and patterns.</p>
+                        <section class="page-section" id="page-findings">
+                            <div class="page-intro">
+                                <div class="eyebrow">WHAT WE DISCOVERED</div>
+                                <h1 class="page-heading">Key Findings</h1>
+                                <p class="page-description">
+                                    Important observations supported by the dataset.
+                                </p>
                             </div>
-                        </div>
-                        <div id="visualization-content">
-                            ${thisEmptyState(
-                                "Visualizations unavailable",
-                                "Provide analyzed chart data to display it here."
-                            )}
-                        </div>
-                    </section>
-
-                    <section class="page-section" id="explorer">
-                        <div class="section-heading">
-                            <div>
-                                <h3>Dataset Explorer</h3>
-                                <p>Search and sort the original observations.</p>
+                            <div class="findings-page-list" id="all-findings">
+                                <div class="panel empty-state">
+                                    Findings will appear after analysis.
+                                </div>
                             </div>
-                        </div>
+                        </section>
 
-                        <div class="panel explorer-panel">
-                            <input
-                                type="search"
-                                id="table-search"
-                                placeholder="Search dataset..."
-                                aria-label="Search dataset"
-                            />
-                            <div class="table-wrapper">
-                                <table>
-                                    <thead id="table-head"></thead>
-                                    <tbody id="table-body"></tbody>
-                                </table>
+                        <section class="page-section" id="page-methodology">
+                            <div class="page-intro">
+                                <div class="eyebrow">TRANSPARENCY</div>
+                                <h1 class="page-heading">Methodology</h1>
+                                <p class="page-description">
+                                    Understand how the data was processed and analyzed.
+                                </p>
                             </div>
-                            <div id="table-count"></div>
-                        </div>
-                    </section>
-
-                    <section class="page-section" id="findings">
-                        <div class="section-heading">
-                            <div>
-                                <h3>Key Discoveries</h3>
-                                <p>What the data actually tells us.</p>
+                            <div id="methodology-content">
+                                <div class="methodology-block">
+                                    <h3>Analysis documentation</h3>
+                                    <p>
+                                        Upload a dataset to view information about its structure,
+                                        quality, and analysis methods.
+                                    </p>
+                                </div>
                             </div>
-                        </div>
-                        <div id="all-findings"></div>
-                    </section>
-
-                    <section class="page-section" id="methodology">
-                        <div class="section-heading">
-                            <div>
-                                <h3>Methodology & Data</h3>
-                                <p>Transparency behind the analysis.</p>
-                            </div>
-                        </div>
-                        <div class="panel methodology-panel"
-                            id="methodology-content">
-                            ${thisEmptyState(
-                                "Awaiting analysis",
-                                "Data sources and analytical methods will be documented here."
-                            )}
-                        </div>
-                    </section>
-
-                    <footer>
-                        CATAMOUNT CUBS CODE 2026
-                        <span>VERMONT DATA ANALYSIS</span>
-                    </footer>
-
+                        </section>
+                    </div>
                 </main>
             </div>
         `;
 
         attachNavigation();
         attachSearch();
+
+        window.addEventListener("resize", () => {
+            if (currentData && activePage === "overview") {
+                drawChart(currentData.chart);
+            }
+        });
     }
 
-    function thisEmptyState(title, description) {
-        return `
-            <div class="empty-state">
-                <strong>${escapeHTML(title)}</strong>
-                <p>${escapeHTML(description)}</p>
+    function emptyStats() {
+        const items = [
+            ["Records", "—", "Total observations", "▤"],
+            ["Variables", "—", "Dataset columns", "▦"],
+            ["Numeric fields", "—", "Quantitative variables", "∑"],
+            ["Missing values", "—", "Data completeness", "◌"]
+        ];
+
+        return items.map(item => `
+            <div class="stat-card">
+                <div class="stat-top">
+                    <span class="stat-label">${item[0]}</span>
+                    <span class="stat-icon">${item[3]}</span>
+                </div>
+                <div class="stat-value">${item[1]}</div>
+                <div class="stat-note">${item[2]}</div>
             </div>
-        `;
+        `).join("");
     }
 
     function attachNavigation() {
         document.querySelectorAll(".nav-item").forEach(button => {
             button.addEventListener("click", () => {
-                activePage = button.dataset.page;
-
-                document.querySelectorAll(".nav-item")
-                    .forEach(item => item.classList.toggle(
-                        "active",
-                        item.dataset.page === activePage
-                    ));
-
-                document.querySelectorAll(".page-section")
-                    .forEach(section => section.classList.toggle(
-                        "active",
-                        section.id === activePage
-                    ));
-
-                const titles = {
-                    overview: "Overview",
-                    visualizations: "Visualizations",
-                    explorer: "Data Explorer",
-                    findings: "Key Findings",
-                    methodology: "Methodology"
-                };
-
-                document.getElementById("page-title").textContent =
-                    titles[activePage];
+                showPage(button.dataset.page);
             });
         });
     }
 
+    function showPage(page) {
+        if (!pages[page]) return;
+
+        activePage = page;
+
+        document.querySelectorAll(".nav-item").forEach(button => {
+            button.classList.toggle("active", button.dataset.page === page);
+        });
+
+        document.querySelectorAll(".page-section").forEach(section => {
+            section.classList.toggle("active", section.id === `page-${page}`);
+        });
+
+        const title = document.getElementById("page-title");
+        if (title) title.textContent = pages[page];
+
+        if (page === "visualizations" && currentData) {
+            renderVisualizationPage(currentData.chart);
+        }
+    }
+
     function attachSearch() {
-        document.getElementById("table-search")
-            .addEventListener("input", event => {
-                searchQuery = event.target.value.toLowerCase();
-                renderTable();
-            });
+        const search = document.getElementById("table-search");
+
+        search.addEventListener("input", () => {
+            renderTable(search.value);
+        });
     }
 
     function render(data) {
-        if (!data || typeof data !== "object") {
-            throw new Error("A valid dashboard data object is required.");
-        }
-
         currentData = data;
 
-        document.getElementById("project-title").textContent =
-            data.title || "Discover what the data reveals.";
+        const title = document.getElementById("welcome-title");
+        const description = document.getElementById("welcome-description");
+        const status = document.getElementById("dataset-status");
 
-        document.getElementById("project-description").textContent =
-            data.description || "Evidence-based Vermont data analysis.";
+        if (title) {
+            title.textContent = data.title || "Your dataset";
+        }
 
-        document.getElementById("dataset-status").textContent =
-            data.datasetName || "Dataset loaded";
+        if (description) {
+            description.textContent = data.description ||
+                "Explore the patterns, relationships, and insights hidden in your dataset.";
+        }
+
+        if (status) {
+            status.textContent = data.datasetName || "Dataset loaded";
+        }
 
         renderStats(data.stats || []);
         renderFindings(data.findings || []);
         renderChart(data.chart);
+        renderTable("");
         renderVisualizationPage(data.chart);
-        renderTable();
-        renderMethodology(data.methodology || []);
+        renderMethodology(data.methodology);
+
+        showPage("overview");
     }
 
     function renderStats(stats) {
-        const container = document.getElementById("stats-grid");
+        const grid = document.getElementById("stats-grid");
+        if (!grid) return;
 
-        if (!stats.length) {
-            container.innerHTML = thisEmptyState(
-                "No statistics",
-                "No verified metrics have been calculated."
-            );
-            return;
+        const icons = ["▤", "▦", "∑", "◌"];
+
+        grid.innerHTML = stats.map((stat, index) => {
+            if (typeof stat === "string") {
+                return `
+                    <div class="stat-card">
+                        <div class="stat-label">${escapeHTML(stat)}</div>
+                    </div>
+                `;
+            }
+
+            return `
+                <div class="stat-card">
+                    <div class="stat-top">
+                        <span class="stat-label">${escapeHTML(stat.label || "Metric")}</span>
+                        <span class="stat-icon">${icons[index % icons.length]}</span>
+                    </div>
+                    <div class="stat-value">${escapeHTML(stat.value ?? "—")}</div>
+                    <div class="stat-note">${escapeHTML(stat.note || "")}</div>
+                </div>
+            `;
+        }).join("");
+    }
+
+    function normalizeFinding(finding) {
+        if (typeof finding === "string") {
+            return { title: "Observation", text: finding };
         }
 
-        container.innerHTML = stats.map(stat => `
-            <div class="stat-card">
-                <span class="stat-label">
-                    ${escapeHTML(stat.label)}
-                </span>
-                <strong class="stat-value">
-                    ${escapeHTML(stat.value)}
-                </strong>
-                <span class="stat-description">
-                    ${escapeHTML(stat.description || "")}
-                </span>
-            </div>
-        `).join("");
+        return {
+            title: finding.title || "Observation",
+            text: finding.text || finding.description || ""
+        };
     }
 
     function renderFindings(findings) {
@@ -353,274 +357,400 @@ const CubsUI = (() => {
         const all = document.getElementById("all-findings");
 
         if (!findings.length) {
-            overview.innerHTML = thisEmptyState(
-                "No findings",
-                "Verified discoveries will appear here."
-            );
-            all.innerHTML = overview.innerHTML;
+            const empty = `<div class="empty-state">No findings available yet.</div>`;
+            if (overview) overview.innerHTML = empty;
+            if (all) all.innerHTML = empty;
             return;
         }
 
-        const markup = findings.map((finding, index) => `
-            <article class="finding-card">
-                <span class="finding-number">
-                    FINDING ${index + 1}
-                </span>
-                <h4>${escapeHTML(finding.title)}</h4>
-                <p>${escapeHTML(finding.description)}</p>
-                ${finding.evidence ? `
-                    <div class="finding-evidence">
-                        Evidence: ${escapeHTML(finding.evidence)}
-                    </div>
-                ` : ""}
-            </article>
-        `).join("");
+        const normalized = findings.map(normalizeFinding);
 
-        overview.innerHTML = markup;
-        all.innerHTML = markup;
+        if (overview) {
+            overview.innerHTML = normalized.slice(0, 5).map(item => `
+                <div class="finding-item">
+                    <span class="finding-marker"></span>
+                    <p><strong>${escapeHTML(item.title)}</strong><br>
+                    ${escapeHTML(item.text)}</p>
+                </div>
+            `).join("");
+        }
+
+        if (all) {
+            all.innerHTML = normalized.map((item, index) => `
+                <div class="large-finding">
+                    <h3>${index + 1}. ${escapeHTML(item.title)}</h3>
+                    <p>${escapeHTML(item.text)}</p>
+                </div>
+            `).join("");
+        }
     }
 
     function renderChart(chart) {
         const canvas = document.getElementById("main-chart");
         const empty = document.getElementById("chart-empty");
 
-        const title = document.getElementById("main-chart-title");
-        const description =
-            document.getElementById("main-chart-description");
-
-        const context = canvas.getContext("2d");
-
-        context.clearRect(0, 0, canvas.width, canvas.height);
-
-        if (!chart || !Array.isArray(chart.labels) ||
-            !Array.isArray(chart.values) ||
-            chart.labels.length !== chart.values.length ||
-            !chart.values.length ||
-            !chart.values.every(Number.isFinite)) {
-            empty.hidden = false;
+        if (!canvas || !chart || !Array.isArray(chart.values) ||
+            !chart.values.length) {
+            if (empty) {
+                empty.hidden = false;
+                empty.textContent = "No suitable numeric data is available for this chart.";
+            }
             return;
         }
 
-        title.textContent = chart.title || "Primary Analysis";
-        description.textContent = chart.description || "";
+        if (empty) empty.hidden = true;
 
-        empty.hidden = true;
+        const title = document.getElementById("main-chart-title");
+        const description = document.getElementById("main-chart-description");
 
-        const width = canvas.clientWidth;
-        const height = 300;
+        if (title) title.textContent = chart.title || "Data overview";
+        if (description) {
+            description.textContent = chart.description ||
+                "A visual summary of the selected data.";
+        }
+
+        drawChart(chart);
+    }
+
+    function drawChart(chart) {
+        const canvas = document.getElementById("main-chart");
+        if (!canvas || !chart || !Array.isArray(chart.values) ||
+            !chart.values.length) return;
+
+        const rect = canvas.getBoundingClientRect();
+        if (!rect.width) return;
+
         const ratio = window.devicePixelRatio || 1;
+        const width = rect.width;
+        const height = 270;
 
         canvas.width = width * ratio;
         canvas.height = height * ratio;
 
-        context.scale(ratio, ratio);
+        const ctx = canvas.getContext("2d");
+        ctx.scale(ratio, ratio);
 
-        const padding = {
-            top: 25,
-            bottom: 45,
-            left: 45,
-            right: 20
-        };
+        const values = chart.values.map(Number).filter(Number.isFinite);
+        if (!values.length) return;
 
-        const chartWidth = width - padding.left - padding.right;
-        const chartHeight = height - padding.top - padding.bottom;
+        const labels = chart.labels || values.map((_, i) => String(i + 1));
 
-        const maxValue = Math.max(...chart.values, 1);
-        const minValue = Math.min(0, ...chart.values);
-        const range = maxValue - minValue || 1;
+        const left = 45;
+        const right = 15;
+        const top = 20;
+        const bottom = 40;
+        const chartWidth = width - left - right;
+        const chartHeight = height - top - bottom;
 
-        context.font = "11px Arial";
-        context.fillStyle = "#8290A0";
-        context.strokeStyle = "#E6EAF0";
-        context.lineWidth = 1;
+        const min = Math.min(0, ...values);
+        const max = Math.max(1, ...values);
+        const range = max - min || 1;
+
+        ctx.clearRect(0, 0, width, height);
+
+        ctx.font = "10px DM Sans, sans-serif";
+        ctx.fillStyle = "#8a98aa";
+        ctx.strokeStyle = "#edf1f5";
+        ctx.lineWidth = 1;
 
         for (let i = 0; i <= 4; i++) {
-            const y = padding.top + chartHeight * i / 4;
+            const value = max - (range * i / 4);
+            const y = top + chartHeight * i / 4;
 
-            context.beginPath();
-            context.moveTo(padding.left, y);
-            context.lineTo(width - padding.right, y);
-            context.stroke();
+            ctx.beginPath();
+            ctx.moveTo(left, y);
+            ctx.lineTo(width - right, y);
+            ctx.stroke();
 
-            const value = maxValue - range * i / 4;
-
-            context.fillText(
-                value.toFixed(1),
-                3,
-                y + 4
-            );
+            ctx.textAlign = "right";
+            ctx.fillText(formatNumber(value), left - 9, y + 3);
         }
 
-        const baseline = padding.top +
-            (maxValue / range) * chartHeight;
+        const type = chart.type || "bar";
+        const count = values.length;
+        const step = chartWidth / count;
 
-        if (chart.type === "line") {
-            const step = chart.values.length > 1
-                ? chartWidth / (chart.values.length - 1)
-                : chartWidth / 2;
+        if (type === "line") {
+            ctx.beginPath();
 
-            context.beginPath();
-            context.strokeStyle = "#3185D6";
-            context.lineWidth = 3;
+            values.forEach((value, index) => {
+                const x = left + step * index + step / 2;
+                const y = top + chartHeight -
+                    ((value - min) / range) * chartHeight;
 
-            chart.values.forEach((value, index) => {
-                const x = padding.left +
-                    (chart.values.length > 1
-                        ? index * step
-                        : chartWidth / 2);
-
-                const y = padding.top +
-                    ((maxValue - value) / range) * chartHeight;
-
-                if (index === 0) context.moveTo(x, y);
-                else context.lineTo(x, y);
+                if (index === 0) ctx.moveTo(x, y);
+                else ctx.lineTo(x, y);
             });
 
-            context.stroke();
+            ctx.strokeStyle = "#2563eb";
+            ctx.lineWidth = 2.7;
+            ctx.lineJoin = "round";
+            ctx.stroke();
 
-            chart.values.forEach((value, index) => {
-                const x = padding.left +
-                    (chart.values.length > 1
-                        ? index * step
-                        : chartWidth / 2);
+            values.forEach((value, index) => {
+                const x = left + step * index + step / 2;
+                const y = top + chartHeight -
+                    ((value - min) / range) * chartHeight;
 
-                const y = padding.top +
-                    ((maxValue - value) / range) * chartHeight;
-
-                context.beginPath();
-                context.arc(x, y, 4, 0, Math.PI * 2);
-                context.fillStyle = "#3185D6";
-                context.fill();
+                ctx.beginPath();
+                ctx.arc(x, y, 3.5, 0, Math.PI * 2);
+                ctx.fillStyle = "#0d9488";
+                ctx.fill();
             });
-
         } else {
-            const count = chart.values.length;
-            const slotWidth = chartWidth / count;
-            const barWidth = slotWidth * 0.58;
+            const barWidth = Math.max(4, Math.min(42, step * .58));
+            const zeroY = top + chartHeight -
+                ((0 - min) / range) * chartHeight;
 
-            chart.values.forEach((value, index) => {
-                const x = padding.left +
-                    index * slotWidth +
-                    (slotWidth - barWidth) / 2;
+            values.forEach((value, index) => {
+                const x = left + step * index + (step - barWidth) / 2;
+                const y = top + chartHeight -
+                    ((value - min) / range) * chartHeight;
 
-                const y = padding.top +
-                    ((maxValue - value) / range) * chartHeight;
-
-                const zeroY = baseline;
-
-                context.fillStyle = "#3185D6";
-                context.fillRect(
+                ctx.fillStyle = index % 2 === 0 ? "#2563eb" : "#0d9488";
+                ctx.beginPath();
+                roundedRect(
+                    ctx,
                     x,
                     Math.min(y, zeroY),
                     barWidth,
-                    Math.abs(zeroY - y)
+                    Math.max(1, Math.abs(zeroY - y)),
+                    5
                 );
+                ctx.fill();
             });
         }
 
-        chart.labels.forEach((label, index) => {
-            const x = padding.left +
-                (index + 0.5) * chartWidth / chart.labels.length;
+        ctx.fillStyle = "#718096";
+        ctx.font = "10px DM Sans, sans-serif";
+        ctx.textAlign = "center";
 
-            context.fillStyle = "#8290A0";
-            context.textAlign = "center";
+        const labelEvery = Math.max(1, Math.ceil(count / 7));
 
-            context.fillText(
-                String(label).slice(0, 12),
-                x,
-                height - 15
-            );
+        labels.forEach((label, index) => {
+            if (index % labelEvery !== 0 && index !== count - 1) return;
+
+            const x = left + step * index + step / 2;
+            const text = String(label).length > 11
+                ? String(label).slice(0, 10) + "…"
+                : String(label);
+
+            ctx.fillText(text, x, height - 13);
         });
+    }
 
-        context.textAlign = "left";
+    function roundedRect(ctx, x, y, width, height, radius) {
+        const r = Math.min(radius, width / 2, height / 2);
+
+        ctx.beginPath();
+        ctx.moveTo(x + r, y);
+        ctx.lineTo(x + width - r, y);
+        ctx.quadraticCurveTo(x + width, y, x + width, y + r);
+        ctx.lineTo(x + width, y + height - r);
+        ctx.quadraticCurveTo(x + width, y + height, x + width - r, y + height);
+        ctx.lineTo(x + r, y + height);
+        ctx.quadraticCurveTo(x, y + height, x, y + height - r);
+        ctx.lineTo(x, y + r);
+        ctx.quadraticCurveTo(x, y, x + r, y);
+        ctx.closePath();
     }
 
     function renderVisualizationPage(chart) {
-        const container =
-            document.getElementById("visualization-content");
+        const container = document.getElementById("visualization-content");
+        if (!container) return;
 
-        if (!chart) {
-            container.innerHTML = thisEmptyState(
-                "No visualizations",
-                "A chart will appear when valid data is supplied."
-            );
+        if (!chart || !Array.isArray(chart.values) || !chart.values.length) {
+            container.innerHTML = `
+                <div class="panel empty-state">
+                    Upload a dataset with numeric fields to create a visualization.
+                </div>
+            `;
             return;
         }
 
         container.innerHTML = `
-            <div class="panel chart-panel">
-                <h3>${escapeHTML(chart.title || "Data Analysis")}</h3>
-                <p>${escapeHTML(chart.description || "")}</p>
-                <p>Primary chart is displayed on the Overview page.</p>
+            <div class="panel">
+                <div class="panel-header">
+                    <div>
+                        <h2 class="section-heading">${escapeHTML(chart.title || "Primary visualization")}</h2>
+                        <p class="section-subtitle">
+                            ${escapeHTML(chart.description || "Dataset visualization")}
+                        </p>
+                    </div>
+                    <span class="panel-tag">${escapeHTML((chart.type || "BAR").toUpperCase())}</span>
+                </div>
+                <div class="chart-wrap">
+                    <canvas id="visualization-chart" style="width:100%;height:300px;"></canvas>
+                </div>
             </div>
         `;
+
+        const canvas = document.getElementById("visualization-chart");
+        if (!canvas) return;
+
+        const rect = canvas.getBoundingClientRect();
+        const ratio = window.devicePixelRatio || 1;
+        canvas.width = rect.width * ratio;
+        canvas.height = 300 * ratio;
+
+        const ctx = canvas.getContext("2d");
+        ctx.scale(ratio, ratio);
+
+        drawStandaloneChart(ctx, rect.width, 300, chart);
     }
 
-    function renderTable() {
-        if (!currentData) return;
+    function drawStandaloneChart(ctx, width, height, chart) {
+        const values = chart.values.map(Number).filter(Number.isFinite);
+        if (!values.length) return;
+
+        const labels = chart.labels || values.map((_, i) => String(i + 1));
+        const left = 50;
+        const right = 20;
+        const top = 20;
+        const bottom = 40;
+        const graphWidth = width - left - right;
+        const graphHeight = height - top - bottom;
+        const min = Math.min(0, ...values);
+        const max = Math.max(1, ...values);
+        const range = max - min || 1;
+
+        ctx.clearRect(0, 0, width, height);
+        ctx.font = "11px DM Sans, sans-serif";
+        ctx.fillStyle = "#8190a3";
+        ctx.strokeStyle = "#edf1f5";
+
+        for (let i = 0; i <= 4; i++) {
+            const y = top + graphHeight * i / 4;
+            ctx.beginPath();
+            ctx.moveTo(left, y);
+            ctx.lineTo(width - right, y);
+            ctx.stroke();
+
+            ctx.textAlign = "right";
+            ctx.fillText(formatNumber(max - range * i / 4), left - 10, y + 4);
+        }
+
+        const step = graphWidth / values.length;
+
+        if (chart.type === "line") {
+            ctx.beginPath();
+
+            values.forEach((value, index) => {
+                const x = left + step * index + step / 2;
+                const y = top + graphHeight -
+                    ((value - min) / range) * graphHeight;
+
+                if (index === 0) ctx.moveTo(x, y);
+                else ctx.lineTo(x, y);
+            });
+
+            ctx.strokeStyle = "#2563eb";
+            ctx.lineWidth = 3;
+            ctx.stroke();
+        } else {
+            const barWidth = Math.max(4, Math.min(48, step * .6));
+            const zeroY = top + graphHeight - ((0 - min) / range) * graphHeight;
+
+            values.forEach((value, index) => {
+                const x = left + step * index + (step - barWidth) / 2;
+                const y = top + graphHeight -
+                    ((value - min) / range) * graphHeight;
+
+                ctx.fillStyle = index % 2 ? "#0d9488" : "#2563eb";
+                roundedRect(ctx, x, Math.min(y, zeroY), barWidth,
+                    Math.max(1, Math.abs(zeroY - y)), 5);
+                ctx.fill();
+            });
+        }
+
+        ctx.fillStyle = "#718096";
+        ctx.font = "10px DM Sans, sans-serif";
+        ctx.textAlign = "center";
+
+        const every = Math.max(1, Math.ceil(values.length / 8));
+
+        labels.forEach((label, index) => {
+            if (index % every === 0 || index === labels.length - 1) {
+                ctx.fillText(
+                    String(label).slice(0, 12),
+                    left + step * index + step / 2,
+                    height - 12
+                );
+            }
+        });
+    }
+
+    function renderTable(query = "") {
+        const head = document.getElementById("table-head");
+        const body = document.getElementById("table-body");
+        const count = document.getElementById("table-count");
+
+        if (!head || !body || !currentData) return;
 
         const columns = currentData.columns || [];
         const rows = currentData.rows || [];
 
-        const filtered = rows.filter(row =>
-            columns.some(column =>
-                String(row[column] ?? "")
-                    .toLowerCase()
-                    .includes(searchQuery)
-            )
-        );
+        let filtered = rows.filter(row => {
+            const text = columns.map(column => row[column] ?? "").join(" ").toLowerCase();
+            return text.includes(query.toLowerCase());
+        });
 
         if (sortColumn) {
             filtered.sort((a, b) => {
                 const first = a[sortColumn];
                 const second = b[sortColumn];
 
-                const firstNumber = Number(first);
-                const secondNumber = Number(second);
+                const aNum = Number(first);
+                const bNum = Number(second);
 
-                const bothNumeric =
-                    first !== "" && second !== "" &&
-                    Number.isFinite(firstNumber) &&
-                    Number.isFinite(secondNumber);
+                if (first !== "" && second !== "" &&
+                    Number.isFinite(aNum) && Number.isFinite(bNum)) {
+                    return (aNum - bNum) * sortDirection;
+                }
 
-                const comparison = bothNumeric
-                    ? firstNumber - secondNumber
-                    : String(first ?? "").localeCompare(
-                        String(second ?? "")
-                    );
-
-                return comparison * sortDirection;
+                return String(first ?? "").localeCompare(
+                    String(second ?? "")
+                ) * sortDirection;
             });
         }
 
-        document.getElementById("table-head").innerHTML = `
+        filteredRows = filtered;
+
+        head.innerHTML = `
             <tr>
                 ${columns.map(column => `
                     <th>
-                        <button data-sort="${escapeHTML(column)}">
+                        <button class="sort-button" data-sort="${escapeHTML(column)}">
                             ${escapeHTML(column)}
-                            ${sortColumn === column
-                                ? (sortDirection === 1 ? " ↑" : " ↓")
-                                : ""}
+                            ${sortColumn === column ? (sortDirection === 1 ? " ↑" : " ↓") : ""}
                         </button>
                     </th>
                 `).join("")}
             </tr>
         `;
 
-        document.getElementById("table-body").innerHTML =
-            filtered.slice(0, 500).map(row => `
-                <tr>
-                    ${columns.map(column => `
-                        <td>${escapeHTML(row[column])}</td>
-                    `).join("")}
-                </tr>
-            `).join("");
+        body.innerHTML = filtered.slice(0, 500).map(row => `
+            <tr>
+                ${columns.map(column => `
+                    <td>${escapeHTML(row[column] ?? "—")}</td>
+                `).join("")}
+            </tr>
+        `).join("");
 
-        document.getElementById("table-count").textContent =
-            `Showing ${Math.min(filtered.length, 500)} of ${filtered.length} matching records.`;
+        if (!filtered.length) {
+            body.innerHTML = `
+                <tr><td colspan="${Math.max(columns.length, 1)}"
+                    class="empty-state">No matching records found.</td></tr>
+            `;
+        }
 
-        document.querySelectorAll("[data-sort]").forEach(button => {
+        if (count) {
+            count.textContent =
+                `${filtered.length.toLocaleString()} records` +
+                (filtered.length > 500 ? " · showing first 500" : "");
+        }
+
+        head.querySelectorAll("[data-sort]").forEach(button => {
             button.addEventListener("click", () => {
                 const column = button.dataset.sort;
 
@@ -631,39 +761,73 @@ const CubsUI = (() => {
                     sortDirection = 1;
                 }
 
-                renderTable();
+                renderTable(document.getElementById("table-search")?.value || "");
             });
         });
     }
 
-    function renderMethodology(methods) {
-        const container =
-            document.getElementById("methodology-content");
+    function renderMethodology(methodology) {
+        const container = document.getElementById("methodology-content");
+        if (!container) return;
 
-        if (!methods.length) {
-            container.innerHTML = thisEmptyState(
-                "No methodology documented",
-                "Add the data source, cleaning decisions, and calculations."
-            );
+        if (!methodology) {
+            container.innerHTML = `
+                <div class="methodology-block">
+                    <h3>Analysis methodology</h3>
+                    <p>Methodology information will appear after the dataset is analyzed.</p>
+                </div>
+            `;
             return;
         }
 
-        container.innerHTML = `
-            <ul>
-                ${methods.map(method => `
-                    <li>${escapeHTML(method)}</li>
-                `).join("")}
-            </ul>
-        `;
+        const sections = Array.isArray(methodology)
+            ? methodology
+            : [methodology];
+
+        container.innerHTML = sections.map(section => {
+            if (typeof section === "string") {
+                return `
+                    <div class="methodology-block">
+                        <p>${escapeHTML(section)}</p>
+                    </div>
+                `;
+            }
+
+            const details = Array.isArray(section.details)
+                ? `<ul>${section.details.map(item =>
+                    `<li>${escapeHTML(item)}</li>`).join("")}</ul>`
+                : "";
+
+            return `
+                <div class="methodology-block">
+                    <h3>${escapeHTML(section.title || "Analysis details")}</h3>
+                    <p>${escapeHTML(section.text || section.description || "")}</p>
+                    ${details}
+                </div>
+            `;
+        }).join("");
     }
+
+    function formatNumber(value) {
+        return Number(value).toLocaleString(undefined, {
+            maximumFractionDigits: 1
+        });
+    }
+
+    function escapeHTML(value) {
+        return String(value)
+            .replaceAll("&", "&amp;")
+            .replaceAll("<", "&lt;")
+            .replaceAll(">", "&gt;")
+            .replaceAll('"', "&quot;")
+            .replaceAll("'", "&#039;");
+    }
+
+    document.addEventListener("DOMContentLoaded", mount);
 
     return {
         mount,
-        render
+        render,
+        showPage
     };
 })();
-
-document.addEventListener("DOMContentLoaded", () => {
-    CubsUI.mount();
-});
-
