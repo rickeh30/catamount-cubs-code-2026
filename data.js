@@ -1,31 +1,59 @@
-
 /* =========================================
    VERMONT DATA LAB
-   DATA IMPORT AND CLEANING ENGINE
+   CSV IMPORT AND DATA INSPECTION ENGINE
 ========================================= */
 
 const CubsData = (() => {
     "use strict";
 
-    const MISSING_VALUES = new Set([
-        "",
-        "na",
-        "n/a",
-        "null",
-        "undefined",
-        "missing"
-    ]);
-
-    function parseCSV(text) {
-        if (typeof text !== "string" || !text.trim()) {
-            throw new Error("The CSV file is empty.");
+    // Check whether a value should be treated as missing.
+    function isMissing(value) {
+        if (value === null || value === undefined) {
+            return true;
         }
 
+        const text = String(value).trim().toLowerCase();
+
+        return [
+            "",
+            "na",
+            "n/a",
+            "null",
+            "none",
+            "missing",
+            "nan"
+        ].includes(text);
+    }
+
+    // Convert common number formats into JavaScript numbers.
+    function parseNumber(value) {
+        if (isMissing(value)) return null;
+
+        let text = String(value).trim();
+
+        const isNegative = /^\(.*\)$/.test(text);
+
+        text = text
+            .replace(/[,$%]/g, "")
+            .replace(/[()]/g, "")
+            .trim();
+
+        if (text === "") return null;
+
+        const number = Number(text);
+
+        if (!Number.isFinite(number)) return null;
+
+        return isNegative ? -number : number;
+    }
+
+    // Parse CSV while respecting quoted commas and line breaks.
+    function parseCSV(text) {
         text = text.replace(/^\uFEFF/, "");
 
         const rows = [];
         let row = [];
-        let value = "";
+        let field = "";
         let insideQuotes = false;
 
         for (let i = 0; i < text.length; i++) {
@@ -34,196 +62,177 @@ const CubsData = (() => {
 
             if (char === '"') {
                 if (insideQuotes && next === '"') {
-                    value += '"';
+                    field += '"';
                     i++;
                 } else {
                     insideQuotes = !insideQuotes;
                 }
             } else if (char === "," && !insideQuotes) {
-                row.push(value);
-                value = "";
+                row.push(field);
+                field = "";
             } else if (
                 (char === "\n" || char === "\r") &&
                 !insideQuotes
             ) {
-                if (char === "\r" && next === "\n") i++;
+                if (char === "\r" && next === "\n") {
+                    i++;
+                }
 
-                row.push(value);
+                row.push(field);
 
-                if (row.some(cell => cell.trim() !== "")) {
+                if (row.some(value => value.trim() !== "")) {
                     rows.push(row);
                 }
 
                 row = [];
-                value = "";
+                field = "";
             } else {
-                value += char;
+                field += char;
             }
         }
 
-        if (insideQuotes) {
-            throw new Error("CSV contains an unclosed quotation mark.");
-        }
+        row.push(field);
 
-        row.push(value);
-
-        if (row.some(cell => cell.trim() !== "")) {
+        if (row.some(value => value.trim() !== "")) {
             rows.push(row);
         }
 
-        if (rows.length < 2) {
-            throw new Error(
-                "CSV must contain column headings and at least one data row."
-            );
-        }
-
-        let headers = rows[0].map((header, index) => {
-            const name = header.trim();
-
-            return name || `Column ${index + 1}`;
-        });
-
-        const usedNames = new Map();
-
-        headers = headers.map(header => {
-            const count = (usedNames.get(header) || 0) + 1;
-            usedNames.set(header, count);
-
-            return count > 1 ? `${header}_${count}` : header;
-        });
-
-        const records = rows.slice(1).map(row => {
-            const record = {};
-
-            headers.forEach((header, index) => {
-                record[header] = (row[index] ?? "").trim();
-            });
-
-            return record;
-        });
-
-        return {
-            headers,
-            records
-        };
+        return rows;
     }
 
-    function isMissing(value) {
-        return MISSING_VALUES.has(
-            String(value ?? "").trim().toLowerCase()
-        );
-    }
+    // Give duplicate or blank column names unique names.
+    function cleanHeaders(headers) {
+        const used = new Map();
 
-    function parseNumber(value) {
-        if (typeof value === "number") {
-            return Number.isFinite(value) ? value : null;
-        }
+        return headers.map((header, index) => {
+            let name = String(header || "").trim();
 
-        let text = String(value ?? "").trim();
-
-        if (isMissing(text)) return null;
-
-        const negative = /^\(.*\)$/.test(text);
-
-        if (negative) {
-            text = text.slice(1, -1);
-        }
-
-        const cleaned = text
-            .replace(/[$,%\s,]/g, "")
-            .replace(/−/g, "-");
-
-        if (!/^-?(?:\d+\.?\d*|\.\d+)(?:e[+-]?\d+)?$/i.test(cleaned)) {
-            return null;
-        }
-
-        const number = Number(cleaned);
-
-        if (!Number.isFinite(number)) return null;
-
-        return negative ? -number : number;
-    }
-
-    function inspect(headers, records) {
-        const columns = headers.map(name => {
-            const values = records.map(record => record[name]);
-            const present = values.filter(value => !isMissing(value));
-
-            const numericValues = present
-                .map(parseNumber)
-                .filter(value => value !== null);
-
-            const numericRatio = present.length
-                ? numericValues.length / present.length
-                : 0;
-
-            let type = "categorical";
-
-            if (present.length === 0) {
-                type = "empty";
-            } else if (numericRatio >= 0.9) {
-                type = "numeric";
-            } else if (
-                present.every(value =>
-                    /^\d{4}[-/]\d{1,2}[-/]\d{1,2}$/.test(value)
-                )
-            ) {
-                type = "date";
-            } else if (
-                present.every(value =>
-                    /^(true|false|yes|no)$/i.test(value)
-                )
-            ) {
-                type = "boolean";
+            if (!name) {
+                name = `Column ${index + 1}`;
             }
 
-            return {
-                name,
-                type,
-                missing: values.length - present.length,
-                unique: new Set(present).size,
-                numericRatio: Number(numericRatio.toFixed(3))
-            };
+            const count = (used.get(name) || 0) + 1;
+            used.set(name, count);
+
+            return count > 1 ? `${name} (${count})` : name;
+        });
+    }
+
+    // Detect whether a value looks like a date.
+    function isDate(value) {
+        if (isMissing(value)) return false;
+
+        const text = String(value).trim();
+
+        const datePattern =
+            /^\d{4}[-/]\d{1,2}[-/]\d{1,2}$|^\d{1,2}[-/]\d{1,2}[-/]\d{2,4}$/;
+
+        if (!datePattern.test(text)) return false;
+
+        return !Number.isNaN(Date.parse(text));
+    }
+
+    // Detect whether a value looks like a boolean.
+    function isBoolean(value) {
+        if (isMissing(value)) return false;
+
+        return [
+            "true",
+            "false",
+            "yes",
+            "no",
+            "y",
+            "n"
+        ].includes(String(value).trim().toLowerCase());
+    }
+
+    // Inspect dataset structure and quality.
+    function inspect(headers, records) {
+        const numericColumns = [];
+        const categoricalColumns = [];
+        const dateColumns = [];
+        const booleanColumns = [];
+
+        let missingCells = 0;
+
+        records.forEach(record => {
+            headers.forEach(header => {
+                if (isMissing(record[header])) {
+                    missingCells++;
+                }
+            });
         });
 
-        const rowSignatures = new Set();
+        headers.forEach(header => {
+            const values = records
+                .map(record => record[header])
+                .filter(value => !isMissing(value));
+
+            if (!values.length) {
+                categoricalColumns.push(header);
+                return;
+            }
+
+            const numericCount = values.filter(value =>
+                parseNumber(value) !== null
+            ).length;
+
+            const dateCount = values.filter(isDate).length;
+
+            const booleanCount = values.filter(isBoolean).length;
+
+            const numericRatio = numericCount / values.length;
+            const dateRatio = dateCount / values.length;
+            const booleanRatio = booleanCount / values.length;
+
+            if (numericRatio >= 0.9) {
+                numericColumns.push(header);
+            } else if (dateRatio >= 0.9) {
+                dateColumns.push(header);
+            } else if (booleanRatio >= 0.9) {
+                booleanColumns.push(header);
+            } else {
+                categoricalColumns.push(header);
+            }
+        });
+
+        // Identify completely identical rows.
+        const seen = new Set();
         let duplicateRows = 0;
 
         records.forEach(record => {
-            const signature = JSON.stringify(
+            const key = JSON.stringify(
                 headers.map(header => record[header])
             );
 
-            if (rowSignatures.has(signature)) {
+            if (seen.has(key)) {
                 duplicateRows++;
             } else {
-                rowSignatures.add(signature);
+                seen.add(key);
             }
         });
 
-        const missingCells = columns.reduce(
-            (sum, column) => sum + column.missing,
-            0
-        );
+        const totalCells = records.length * headers.length;
+
+        const missingPercentage = totalCells
+            ? (missingCells / totalCells) * 100
+            : 0;
 
         return {
             rowCount: records.length,
             columnCount: headers.length,
-            columns,
-            numericColumns: columns
-                .filter(column => column.type === "numeric")
-                .map(column => column.name),
-            categoricalColumns: columns
-                .filter(column => column.type === "categorical")
-                .map(column => column.name),
+            numericColumns,
+            categoricalColumns,
+            dateColumns,
+            booleanColumns,
             missingCells,
+            missingPercentage,
             duplicateRows,
-            missingPercentage: records.length && headers.length
-                ? missingCells / (records.length * headers.length) * 100
-                : 0
+            totalCells
         };
     }
 
+    // Replace missing values with null for consistent analysis.
     function cleanRecords(headers, records) {
         return records.map(record => {
             const cleaned = {};
@@ -231,20 +240,19 @@ const CubsData = (() => {
             headers.forEach(header => {
                 const value = record[header];
 
-                if (isMissing(value)) {
-                    cleaned[header] = null;
-                } else {
-                    cleaned[header] = value;
-                }
+                cleaned[header] = isMissing(value)
+                    ? null
+                    : value;
             });
 
             return cleaned;
         });
     }
 
+    // Load and inspect a CSV file.
     async function loadFile(file) {
         if (!file) {
-            throw new Error("No file selected.");
+            throw new Error("Please select a CSV file.");
         }
 
         if (!file.name.toLowerCase().endsWith(".csv")) {
@@ -253,33 +261,54 @@ const CubsData = (() => {
 
         const text = await file.text();
 
+        if (!text.trim()) {
+            throw new Error("The uploaded file is empty.");
+        }
+
         const parsed = parseCSV(text);
 
-        const records = cleanRecords(
-            parsed.headers,
-            parsed.records
-        );
+        if (parsed.length < 2) {
+            throw new Error(
+                "The CSV needs a header row and at least one data row."
+            );
+        }
 
-        const report = inspect(
-            parsed.headers,
-            parsed.records
-        );
+        const headers = cleanHeaders(parsed[0]);
+
+        if (!headers.length) {
+            throw new Error("No column headers were found.");
+        }
+
+        const records = parsed.slice(1).map(row => {
+            const record = {};
+
+            headers.forEach((header, index) => {
+                record[header] = row[index] === undefined
+                    ? ""
+                    : row[index].trim();
+            });
+
+            return record;
+        });
+
+        const cleanedRecords = cleanRecords(headers, records);
+
+        const report = inspect(headers, cleanedRecords);
 
         return {
             name: file.name,
-            headers: parsed.headers,
-            records,
+            headers,
+            records: cleanedRecords,
             report
         };
     }
 
     return {
-        parseCSV,
-        parseNumber,
         isMissing,
+        parseNumber,
+        parseCSV,
         inspect,
         cleanRecords,
         loadFile
     };
 })();
-
