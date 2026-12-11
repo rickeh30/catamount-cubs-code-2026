@@ -1,4 +1,3 @@
-
 /* =========================================
    VERMONT DATA LAB
    MAIN APPLICATION AND ANALYSIS ENGINE
@@ -7,15 +6,24 @@
 document.addEventListener("DOMContentLoaded", () => {
     "use strict";
 
-    const app = document.getElementById("app");
-
     let currentDataset = null;
 
-    // Initialize the existing dashboard.
+    // Initialize the website.
     CubsUI.mount();
 
-    // Create the dataset upload interface.
+    // Create the upload section.
     const welcome = document.querySelector(".welcome-section");
+    const trailFooter = document.querySelector(".trail-footer");
+
+    const uploadSlot = document.createElement("div");
+    uploadSlot.id = "upload-slot";
+    uploadSlot.className = "upload-slot";
+
+    if (trailFooter) {
+        trailFooter.before(uploadSlot);
+    } else if (welcome) {
+        welcome.after(uploadSlot);
+    }
 
     const uploadPanel = document.createElement("section");
     uploadPanel.className = "upload-panel";
@@ -45,7 +53,7 @@ document.addEventListener("DOMContentLoaded", () => {
         </div>
     `;
 
-    welcome.after(uploadPanel);
+    uploadSlot.append(uploadPanel);
 
     const fileInput = document.getElementById("dataset-file");
     const uploadButton = document.getElementById("upload-button");
@@ -135,7 +143,6 @@ document.addEventListener("DOMContentLoaded", () => {
 
         } catch (error) {
             console.error(error);
-
             showMessage(error.message, true);
         }
     }
@@ -448,4 +455,3 @@ document.addEventListener("DOMContentLoaded", () => {
         getCurrentDataset: () => currentDataset
     };
 });
-
