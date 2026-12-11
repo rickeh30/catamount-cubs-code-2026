@@ -1,27 +1,18 @@
-
 const CubsUI = (() => {
     "use strict";
 
     let currentData = null;
-    let activePage = "overview";
+    let activePage = "trail";
     let sortColumn = null;
     let sortDirection = 1;
-    let filteredRows = [];
 
     const pages = {
-        overview: "Overview",
-        visualizations: "Visualizations",
-        explorer: "Data Explorer",
-        findings: "Key Findings",
-        methodology: "Methodology"
-    };
-
-    const icons = {
-        overview: "⌂",
-        visualizations: "▥",
-        explorer: "▤",
-        findings: "✦",
-        methodology: "◎"
+        overview: { title: "Trail Overview", sign: "01", icon: "◈" },
+        visualizations: { title: "Visualizations", sign: "02", icon: "▥" },
+        explorer: { title: "Data Explorer", sign: "03", icon: "⌕" },
+        findings: { title: "Key Discoveries", sign: "04", icon: "✦" },
+        methodology: { title: "Our Approach", sign: "05", icon: "◎" },
+        conclusion: { title: "The Summit", sign: "06", icon: "▲" }
     };
 
     function mount() {
@@ -31,255 +22,382 @@ const CubsUI = (() => {
         app.dataset.mounted = "true";
 
         app.innerHTML = `
-            <div class="app-shell">
-                <aside class="sidebar">
-                    <div class="brand">
-                        <div class="brand-mark">V</div>
+            <main class="site-shell">
+
+                <header class="site-header">
+                    <a class="brand" href="#" data-go="trail">
+                        <span class="brand-symbol">V</span>
+                        <span>
+                            <strong>Vermont Data Lab</strong>
+                            <small>CATAMOUNT CUBS CODE 2026</small>
+                        </span>
+                    </a>
+
+                    <div class="header-right">
+                        <span class="header-location">VERMONT, USA</span>
+                        <span class="header-dot"></span>
+                        <span class="header-caption">A journey through the data</span>
+                    </div>
+                </header>
+
+                <!-- HOMEPAGE / MOUNTAIN TRAIL -->
+                <section class="trail-home page-section active" id="page-trail">
+
+                    <div class="mountain-scene">
+
+                        <div class="scene-sky"></div>
+                        <div class="sun-glow"></div>
+                        <div class="sun"></div>
+
+                        <div class="distant-mountains"></div>
+                        <div class="middle-mountains"></div>
+                        <div class="front-mountains"></div>
+
+                        <div class="forest forest-back"></div>
+                        <div class="forest forest-front"></div>
+
+                        <div class="scene-content">
+                            <div class="hero-copy welcome-section">
+                                <div class="hero-kicker">
+                                    <span class="kicker-line"></span>
+                                    THE GREEN MOUNTAIN STATE
+                                </div>
+
+                                <h1>Every trail has<br>a <em>story.</em></h1>
+
+                                <p>
+                                    Take a closer look at Vermont through the numbers,
+                                    patterns, and stories hidden in its data.
+                                </p>
+
+                                <a class="explore-link" href="#trail-map" data-scroll-trail>
+                                    Explore the trail <span>↓</span>
+                                </a>
+                            </div>
+
+                            <div class="trail-intro">
+                                <span class="trail-intro-line"></span>
+                                <span>YOUR JOURNEY STARTS HERE</span>
+                            </div>
+
+                            <svg class="winding-trail" viewBox="0 0 1000 650"
+                                 preserveAspectRatio="none" aria-hidden="true">
+                                <path class="trail-shadow"
+                                    d="M 770 650 C 740 570, 580 590, 620 500
+                                       C 660 410, 830 440, 780 350
+                                       C 735 260, 470 330, 500 230
+                                       C 525 150, 680 180, 620 90
+                                       C 595 50, 500 40, 490 0"/>
+                                <path class="trail-line"
+                                    d="M 770 650 C 740 570, 580 590, 620 500
+                                       C 660 410, 830 440, 780 350
+                                       C 735 260, 470 330, 500 230
+                                       C 525 150, 680 180, 620 90
+                                       C 595 50, 500 40, 490 0"/>
+                            </svg>
+
+                            <div class="trail-marker marker-overview">
+                                <span class="marker-number">01</span>
+                                <button data-page="overview" class="trail-sign">
+                                    <small>TRAIL STOP 01</small>
+                                    <strong>Get the Overview</strong>
+                                    <span>Start exploring →</span>
+                                </button>
+                            </div>
+
+                            <div class="trail-marker marker-visualizations">
+                                <span class="marker-number">02</span>
+                                <button data-page="visualizations" class="trail-sign">
+                                    <small>TRAIL STOP 02</small>
+                                    <strong>See the Patterns</strong>
+                                    <span>Explore visualizations →</span>
+                                </button>
+                            </div>
+
+                            <div class="trail-marker marker-explorer">
+                                <span class="marker-number">03</span>
+                                <button data-page="explorer" class="trail-sign">
+                                    <small>TRAIL STOP 03</small>
+                                    <strong>Explore the Data</strong>
+                                    <span>Look closer →</span>
+                                </button>
+                            </div>
+
+                            <div class="trail-marker marker-findings">
+                                <span class="marker-number">04</span>
+                                <button data-page="findings" class="trail-sign">
+                                    <small>TRAIL STOP 04</small>
+                                    <strong>Discover Something</strong>
+                                    <span>See what we found →</span>
+                                </button>
+                            </div>
+
+                            <div class="trail-marker marker-methodology">
+                                <span class="marker-number">05</span>
+                                <button data-page="methodology" class="trail-sign">
+                                    <small>TRAIL STOP 05</small>
+                                    <strong>Behind the Journey</strong>
+                                    <span>Understand our approach →</span>
+                                </button>
+                            </div>
+
+                            <div class="trail-marker marker-summit">
+                                <span class="marker-number">06</span>
+                                <button data-page="conclusion" class="trail-sign summit-sign">
+                                    <small>THE SUMMIT</small>
+                                    <strong>Reach the Summit</strong>
+                                    <span>See the big picture →</span>
+                                </button>
+                            </div>
+
+                            <div class="hiker hiker-one" aria-hidden="true">
+                                <div class="hiker-backpack"></div>
+                                <div class="hiker-head"></div>
+                                <div class="hiker-body"></div>
+                                <div class="hiker-leg leg-one"></div>
+                                <div class="hiker-leg leg-two"></div>
+                                <div class="hiker-pole"></div>
+                            </div>
+
+                            <div class="hiker hiker-two" aria-hidden="true">
+                                <div class="hiker-backpack"></div>
+                                <div class="hiker-head"></div>
+                                <div class="hiker-body"></div>
+                                <div class="hiker-leg leg-one"></div>
+                                <div class="hiker-leg leg-two"></div>
+                            </div>
+
+                            <div class="scene-bottom-label">
+                                <span>44° 00' N · 72° 42' W</span>
+                                <span>MADE FOR THE CURIOUS</span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="trail-footer" id="trail-map">
                         <div>
-                            <div class="brand-name">Vermont Data Lab</div>
-                            <div class="brand-subtitle">Catamount Cubs Code 2026</div>
+                            <span class="footer-eyebrow">THE JOURNEY</span>
+                            <h2>Six stops. One bigger picture.</h2>
+                            <p>
+                                Follow the trail to explore the data from different
+                                perspectives. Every stop reveals another part of the story.
+                            </p>
                         </div>
+                        <button class="footer-start" data-page="overview">
+                            Begin the journey <span>↗</span>
+                        </button>
+                    </div>
+                </section>
+
+                <!-- DATA PAGES -->
+                <section class="data-page page-section" id="page-overview">
+                    <div class="page-top">
+                        <button class="back-to-trail" data-page="trail">← Back to the trail</button>
+                        <span class="page-stop">TRAIL STOP 01 / 06</span>
+                    </div>
+                    <div class="page-heading-block">
+                        <span class="page-eyebrow">THE STARTING POINT</span>
+                        <h1 id="welcome-title">Get the Overview</h1>
+                        <p id="welcome-description">
+                            Get to know the dataset and see the big picture.
+                        </p>
                     </div>
 
-                    <div class="sidebar-label">Workspace</div>
+                    <div class="stats-grid" id="stats-grid"></div>
 
-                    <nav class="sidebar-nav">
-                        ${Object.entries(pages).map(([key, label]) => `
-                            <button class="nav-item ${key === "overview" ? "active" : ""}"
-                                    data-page="${key}">
-                                <span class="nav-icon">${icons[key]}</span>
-                                <span>${label}</span>
-                            </button>
-                        `).join("")}
-                    </nav>
-
-                    <div class="sidebar-bottom">
-                        <strong>Data Analysis Workspace</strong>
-                        <p>Explore. Analyze. Discover.</p>
-                    </div>
-                </aside>
-
-                <main class="main-area">
-                    <header class="topbar">
-                        <div class="breadcrumb">
-                            Workspace / <strong id="page-title">Overview</strong>
-                        </div>
-                        <div class="topbar-right">
-                            <div class="status-pill">
-                                <span class="status-dot"></span>
-                                <span id="dataset-status">Awaiting dataset</span>
+                    <div class="analysis-grid">
+                        <div class="data-panel chart-panel">
+                            <div class="panel-heading">
+                                <div>
+                                    <span class="panel-eyebrow">AT A GLANCE</span>
+                                    <h2 id="main-chart-title">Dataset overview</h2>
+                                    <p id="main-chart-description">A first look at the data.</p>
+                                </div>
+                                <span class="panel-symbol">↗</span>
+                            </div>
+                            <div class="chart-wrap">
+                                <canvas id="main-chart"></canvas>
+                                <div id="chart-empty">
+                                    Upload a dataset to see your first visualization.
+                                </div>
                             </div>
                         </div>
-                    </header>
 
-                    <div class="content">
-                        <section class="page-section active" id="page-overview">
-                            <div class="welcome-section">
-                                <div class="eyebrow">VERMONT DATA INSIGHTS</div>
-                                <h1 class="page-heading" id="welcome-title">
-                                    Discover the story<br>behind the data.
-                                </h1>
-                                <p class="page-description" id="welcome-description">
-                                    Upload a dataset to explore patterns, uncover meaningful
-                                    relationships, and turn raw information into clear insights.
-                                </p>
-                            </div>
-
-                            <div class="stats-grid" id="stats-grid">
-                                ${emptyStats()}
-                            </div>
-
-                            <div class="dashboard-grid">
-                                <div class="panel">
-                                    <div class="panel-header">
-                                        <div>
-                                            <h2 class="section-heading" id="main-chart-title">
-                                                Dataset overview
-                                            </h2>
-                                            <p class="section-subtitle" id="main-chart-description">
-                                                Your primary data visualization will appear here.
-                                            </p>
-                                        </div>
-                                        <span class="panel-tag">OVERVIEW</span>
-                                    </div>
-                                    <div class="chart-wrap">
-                                        <canvas id="main-chart"></canvas>
-                                        <div id="chart-empty">
-                                            Upload a dataset to generate your first visualization.
-                                        </div>
-                                    </div>
-                                </div>
-
-                                <div class="panel">
-                                    <div class="panel-header">
-                                        <div>
-                                            <h2 class="section-heading">Key observations</h2>
-                                            <p class="section-subtitle">What the data is telling us</p>
-                                        </div>
-                                    </div>
-                                    <div class="findings-list" id="overview-findings">
-                                        <div class="empty-state">
-                                            Your data findings will appear here.
-                                        </div>
-                                    </div>
+                        <div class="data-panel">
+                            <div class="panel-heading">
+                                <div>
+                                    <span class="panel-eyebrow">WHAT STANDS OUT</span>
+                                    <h2>First discoveries</h2>
+                                    <p>Observations from the dataset.</p>
                                 </div>
                             </div>
-                        </section>
-
-                        <section class="page-section" id="page-visualizations">
-                            <div class="page-intro">
-                                <div class="eyebrow">EXPLORE THE DATA</div>
-                                <h1 class="page-heading">Visualizations</h1>
-                                <p class="page-description">
-                                    Use visual evidence to understand patterns and relationships
-                                    in the dataset.
-                                </p>
+                            <div class="findings-list" id="overview-findings">
+                                <div class="empty-state">Your findings will appear here.</div>
                             </div>
-                            <div id="visualization-content">
-                                <div class="panel empty-state">
-                                    Upload a dataset to generate visualizations.
-                                </div>
-                            </div>
-                        </section>
-
-                        <section class="page-section" id="page-explorer">
-                            <div class="page-intro">
-                                <div class="eyebrow">RAW DATA</div>
-                                <h1 class="page-heading">Data Explorer</h1>
-                                <p class="page-description">
-                                    Search, inspect, and sort the records in your dataset.
-                                </p>
-                            </div>
-
-                            <div class="panel">
-                                <div class="explorer-toolbar">
-                                    <input class="search-input" id="table-search"
-                                           type="search"
-                                           placeholder="Search records...">
-                                    <span class="table-count" id="table-count">
-                                        No dataset loaded
-                                    </span>
-                                </div>
-
-                                <div class="table-container">
-                                    <table>
-                                        <thead id="table-head">
-                                            <tr><th>Dataset preview</th></tr>
-                                        </thead>
-                                        <tbody id="table-body">
-                                            <tr>
-                                                <td class="empty-state">
-                                                    Upload a dataset to view its records.
-                                                </td>
-                                            </tr>
-                                        </tbody>
-                                    </table>
-                                </div>
-                            </div>
-                        </section>
-
-                        <section class="page-section" id="page-findings">
-                            <div class="page-intro">
-                                <div class="eyebrow">WHAT WE DISCOVERED</div>
-                                <h1 class="page-heading">Key Findings</h1>
-                                <p class="page-description">
-                                    Important observations supported by the dataset.
-                                </p>
-                            </div>
-                            <div class="findings-page-list" id="all-findings">
-                                <div class="panel empty-state">
-                                    Findings will appear after analysis.
-                                </div>
-                            </div>
-                        </section>
-
-                        <section class="page-section" id="page-methodology">
-                            <div class="page-intro">
-                                <div class="eyebrow">TRANSPARENCY</div>
-                                <h1 class="page-heading">Methodology</h1>
-                                <p class="page-description">
-                                    Understand how the data was processed and analyzed.
-                                </p>
-                            </div>
-                            <div id="methodology-content">
-                                <div class="methodology-block">
-                                    <h3>Analysis documentation</h3>
-                                    <p>
-                                        Upload a dataset to view information about its structure,
-                                        quality, and analysis methods.
-                                    </p>
-                                </div>
-                            </div>
-                        </section>
+                        </div>
                     </div>
-                </main>
-            </div>
+                </section>
+
+                <section class="data-page page-section" id="page-visualizations">
+                    <div class="page-top">
+                        <button class="back-to-trail" data-page="trail">← Back to the trail</button>
+                        <span class="page-stop">TRAIL STOP 02 / 06</span>
+                    </div>
+                    <div class="page-heading-block">
+                        <span class="page-eyebrow">LOOK FOR THE PATTERNS</span>
+                        <h1>Visualizations</h1>
+                        <p>See the data from a different perspective.</p>
+                    </div>
+                    <div id="visualization-content">
+                        <div class="data-panel empty-state">Upload a dataset to generate visualizations.</div>
+                    </div>
+                </section>
+
+                <section class="data-page page-section" id="page-explorer">
+                    <div class="page-top">
+                        <button class="back-to-trail" data-page="trail">← Back to the trail</button>
+                        <span class="page-stop">TRAIL STOP 03 / 06</span>
+                    </div>
+                    <div class="page-heading-block">
+                        <span class="page-eyebrow">TAKE A CLOSER LOOK</span>
+                        <h1>Data Explorer</h1>
+                        <p>Search, inspect, and sort individual records.</p>
+                    </div>
+                    <div class="data-panel">
+                        <div class="explorer-toolbar">
+                            <input class="search-input" id="table-search"
+                                type="search" placeholder="Search the dataset...">
+                            <span id="table-count">No dataset loaded</span>
+                        </div>
+                        <div class="table-container">
+                            <table>
+                                <thead id="table-head">
+                                    <tr><th>Dataset preview</th></tr>
+                                </thead>
+                                <tbody id="table-body">
+                                    <tr><td>Upload a dataset to view its records.</td></tr>
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                </section>
+
+                <section class="data-page page-section" id="page-findings">
+                    <div class="page-top">
+                        <button class="back-to-trail" data-page="trail">← Back to the trail</button>
+                        <span class="page-stop">TRAIL STOP 04 / 06</span>
+                    </div>
+                    <div class="page-heading-block">
+                        <span class="page-eyebrow">THE DISCOVERIES</span>
+                        <h1>Key Findings</h1>
+                        <p>What did the data actually reveal?</p>
+                    </div>
+                    <div class="findings-page-list" id="all-findings">
+                        <div class="data-panel empty-state">Your discoveries will appear here.</div>
+                    </div>
+                </section>
+
+                <section class="data-page page-section" id="page-methodology">
+                    <div class="page-top">
+                        <button class="back-to-trail" data-page="trail">← Back to the trail</button>
+                        <span class="page-stop">TRAIL STOP 05 / 06</span>
+                    </div>
+                    <div class="page-heading-block">
+                        <span class="page-eyebrow">HOW WE GOT HERE</span>
+                        <h1>Our Approach</h1>
+                        <p>Good discoveries start with careful analysis.</p>
+                    </div>
+                    <div id="methodology-content">
+                        <div class="data-panel">
+                            <h2>Methodology</h2>
+                            <p>Upload a dataset to see how it was analyzed.</p>
+                        </div>
+                    </div>
+                </section>
+
+                <section class="data-page summit-page page-section" id="page-conclusion">
+                    <div class="page-top">
+                        <button class="back-to-trail" data-page="trail">← Back to the trail</button>
+                        <span class="page-stop">THE SUMMIT / 06</span>
+                    </div>
+                    <div class="summit-hero">
+                        <span class="page-eyebrow">YOU MADE IT</span>
+                        <h1>The view from<br><em>the summit.</em></h1>
+                        <p>
+                            Every dataset has a story. Here's what we learned
+                            along the way.
+                        </p>
+                    </div>
+                    <div class="data-panel summit-content">
+                        <h2>The bigger picture</h2>
+                        <p id="conclusion-text">
+                            Upload and analyze a dataset to build your final conclusion.
+                        </p>
+                        <div id="summit-findings"></div>
+                    </div>
+                    <button class="footer-start summit-return" data-page="trail">
+                        Return to the trail ↑
+                    </button>
+                </section>
+
+                <footer class="site-footer">
+                    <span>VERMONT DATA LAB</span>
+                    <span>Curiosity takes you places.</span>
+                    <button data-page="trail">Back to home ↑</button>
+                </footer>
+
+            </main>
         `;
 
         attachNavigation();
         attachSearch();
-
-        window.addEventListener("resize", () => {
-            if (currentData && activePage === "overview") {
-                drawChart(currentData.chart);
-            }
-        });
-    }
-
-    function emptyStats() {
-        const items = [
-            ["Records", "—", "Total observations", "▤"],
-            ["Variables", "—", "Dataset columns", "▦"],
-            ["Numeric fields", "—", "Quantitative variables", "∑"],
-            ["Missing values", "—", "Data completeness", "◌"]
-        ];
-
-        return items.map(item => `
-            <div class="stat-card">
-                <div class="stat-top">
-                    <span class="stat-label">${item[0]}</span>
-                    <span class="stat-icon">${item[3]}</span>
-                </div>
-                <div class="stat-value">${item[1]}</div>
-                <div class="stat-note">${item[2]}</div>
-            </div>
-        `).join("");
     }
 
     function attachNavigation() {
-        document.querySelectorAll(".nav-item").forEach(button => {
+        document.querySelectorAll("[data-page]").forEach(button => {
             button.addEventListener("click", () => {
                 showPage(button.dataset.page);
+            });
+        });
+
+        document.querySelectorAll("[data-go]").forEach(link => {
+            link.addEventListener("click", event => {
+                event.preventDefault();
+                showPage(link.dataset.go);
+            });
+        });
+
+        document.querySelector("[data-scroll-trail]")?.addEventListener("click", event => {
+            event.preventDefault();
+            document.getElementById("trail-map")?.scrollIntoView({
+                behavior: "smooth"
             });
         });
     }
 
     function showPage(page) {
-        if (!pages[page]) return;
+        if (page !== "trail" && !pages[page]) return;
 
         activePage = page;
-
-        document.querySelectorAll(".nav-item").forEach(button => {
-            button.classList.toggle("active", button.dataset.page === page);
-        });
 
         document.querySelectorAll(".page-section").forEach(section => {
             section.classList.toggle("active", section.id === `page-${page}`);
         });
 
-        const title = document.getElementById("page-title");
-        if (title) title.textContent = pages[page];
+        window.scrollTo({ top: 0, behavior: "smooth" });
 
         if (page === "visualizations" && currentData) {
             renderVisualizationPage(currentData.chart);
         }
+
+        if (page === "overview" && currentData) {
+            requestAnimationFrame(() => drawChart(currentData.chart));
+        }
     }
 
     function attachSearch() {
-        const search = document.getElementById("table-search");
-
-        search.addEventListener("input", () => {
-            renderTable(search.value);
+        document.getElementById("table-search")?.addEventListener("input", event => {
+            renderTable(event.target.value);
         });
     }
 
@@ -288,27 +406,24 @@ const CubsUI = (() => {
 
         const title = document.getElementById("welcome-title");
         const description = document.getElementById("welcome-description");
-        const status = document.getElementById("dataset-status");
+        const stats = data.stats || [];
 
-        if (title) {
-            title.textContent = data.title || "Your dataset";
-        }
-
+        if (title) title.textContent = data.title || "Trail Overview";
         if (description) {
             description.textContent = data.description ||
-                "Explore the patterns, relationships, and insights hidden in your dataset.";
+                "Explore the patterns, relationships, and insights in this dataset.";
         }
 
-        if (status) {
-            status.textContent = data.datasetName || "Dataset loaded";
-        }
-
-        renderStats(data.stats || []);
+        renderStats(stats);
         renderFindings(data.findings || []);
         renderChart(data.chart);
         renderTable("");
         renderVisualizationPage(data.chart);
         renderMethodology(data.methodology);
+        renderConclusion(data);
+
+        const search = document.getElementById("table-search");
+        if (search) search.value = "";
 
         showPage("overview");
     }
@@ -321,66 +436,66 @@ const CubsUI = (() => {
 
         grid.innerHTML = stats.map((stat, index) => {
             if (typeof stat === "string") {
-                return `
-                    <div class="stat-card">
-                        <div class="stat-label">${escapeHTML(stat)}</div>
-                    </div>
-                `;
+                return `<div class="stat-card"><span>${escapeHTML(stat)}</span></div>`;
             }
 
             return `
                 <div class="stat-card">
-                    <div class="stat-top">
-                        <span class="stat-label">${escapeHTML(stat.label || "Metric")}</span>
+                    <div class="stat-card-top">
+                        <span>${escapeHTML(stat.label || "Metric")}</span>
                         <span class="stat-icon">${icons[index % icons.length]}</span>
                     </div>
-                    <div class="stat-value">${escapeHTML(stat.value ?? "—")}</div>
-                    <div class="stat-note">${escapeHTML(stat.note || "")}</div>
+                    <strong>${escapeHTML(stat.value ?? "—")}</strong>
+                    <small>${escapeHTML(stat.note || stat.description || "")}</small>
                 </div>
             `;
         }).join("");
     }
 
-    function normalizeFinding(finding) {
-        if (typeof finding === "string") {
-            return { title: "Observation", text: finding };
+    function normalizeFinding(item) {
+        if (typeof item === "string") {
+            return { title: "Observation", text: item };
         }
 
         return {
-            title: finding.title || "Observation",
-            text: finding.text || finding.description || ""
+            title: item.title || "Observation",
+            text: [
+                item.text || item.description || "",
+                item.evidence ? `Evidence: ${item.evidence}` : ""
+            ].filter(Boolean).join(" ")
         };
     }
 
     function renderFindings(findings) {
         const overview = document.getElementById("overview-findings");
         const all = document.getElementById("all-findings");
+        const normalized = findings.map(normalizeFinding);
 
-        if (!findings.length) {
-            const empty = `<div class="empty-state">No findings available yet.</div>`;
-            if (overview) overview.innerHTML = empty;
-            if (all) all.innerHTML = empty;
+        if (!normalized.length) {
+            if (overview) overview.innerHTML = `<div class="empty-state">No findings yet.</div>`;
+            if (all) all.innerHTML = `<div class="data-panel empty-state">No findings yet.</div>`;
             return;
         }
 
-        const normalized = findings.map(normalizeFinding);
-
         if (overview) {
             overview.innerHTML = normalized.slice(0, 5).map(item => `
-                <div class="finding-item">
-                    <span class="finding-marker"></span>
-                    <p><strong>${escapeHTML(item.title)}</strong><br>
-                    ${escapeHTML(item.text)}</p>
-                </div>
+                <article class="finding-item">
+                    <span class="finding-dot"></span>
+                    <div>
+                        <strong>${escapeHTML(item.title)}</strong>
+                        <p>${escapeHTML(item.text)}</p>
+                    </div>
+                </article>
             `).join("");
         }
 
         if (all) {
             all.innerHTML = normalized.map((item, index) => `
-                <div class="large-finding">
-                    <h3>${index + 1}. ${escapeHTML(item.title)}</h3>
+                <article class="large-finding">
+                    <span class="finding-index">DISCOVERY ${String(index + 1).padStart(2, "0")}</span>
+                    <h2>${escapeHTML(item.title)}</h2>
                     <p>${escapeHTML(item.text)}</p>
-                </div>
+                </article>
             `).join("");
         }
     }
@@ -389,8 +504,7 @@ const CubsUI = (() => {
         const canvas = document.getElementById("main-chart");
         const empty = document.getElementById("chart-empty");
 
-        if (!canvas || !chart || !Array.isArray(chart.values) ||
-            !chart.values.length) {
+        if (!canvas || !chart || !Array.isArray(chart.values) || !chart.values.length) {
             if (empty) {
                 empty.hidden = false;
                 empty.textContent = "No suitable numeric data is available for this chart.";
@@ -403,26 +517,21 @@ const CubsUI = (() => {
         const title = document.getElementById("main-chart-title");
         const description = document.getElementById("main-chart-description");
 
-        if (title) title.textContent = chart.title || "Data overview";
-        if (description) {
-            description.textContent = chart.description ||
-                "A visual summary of the selected data.";
-        }
+        if (title) title.textContent = chart.title || "Dataset overview";
+        if (description) description.textContent = chart.description || "A visual summary.";
 
-        drawChart(chart);
+        requestAnimationFrame(() => drawChart(chart));
     }
 
     function drawChart(chart) {
         const canvas = document.getElementById("main-chart");
-        if (!canvas || !chart || !Array.isArray(chart.values) ||
-            !chart.values.length) return;
+        if (!canvas || !chart || !Array.isArray(chart.values)) return;
 
-        const rect = canvas.getBoundingClientRect();
-        if (!rect.width) return;
+        const width = canvas.clientWidth;
+        if (!width) return;
 
-        const ratio = window.devicePixelRatio || 1;
-        const width = rect.width;
         const height = 270;
+        const ratio = window.devicePixelRatio || 1;
 
         canvas.width = width * ratio;
         canvas.height = height * ratio;
@@ -430,32 +539,30 @@ const CubsUI = (() => {
         const ctx = canvas.getContext("2d");
         ctx.scale(ratio, ratio);
 
+        drawChartOnCanvas(ctx, width, height, chart);
+    }
+
+    function drawChartOnCanvas(ctx, width, height, chart) {
         const values = chart.values.map(Number).filter(Number.isFinite);
         if (!values.length) return;
 
-        const labels = chart.labels || values.map((_, i) => String(i + 1));
-
-        const left = 45;
-        const right = 15;
-        const top = 20;
-        const bottom = 40;
-        const chartWidth = width - left - right;
-        const chartHeight = height - top - bottom;
-
+        const labels = chart.labels || values.map((_, index) => String(index + 1));
+        const left = 48, right = 15, top = 18, bottom = 42;
+        const graphWidth = width - left - right;
+        const graphHeight = height - top - bottom;
         const min = Math.min(0, ...values);
         const max = Math.max(1, ...values);
         const range = max - min || 1;
+        const step = graphWidth / values.length;
 
         ctx.clearRect(0, 0, width, height);
-
-        ctx.font = "10px DM Sans, sans-serif";
-        ctx.fillStyle = "#8a98aa";
-        ctx.strokeStyle = "#edf1f5";
+        ctx.font = "10px Arial";
+        ctx.fillStyle = "#84918a";
+        ctx.strokeStyle = "#e9eee8";
         ctx.lineWidth = 1;
 
         for (let i = 0; i <= 4; i++) {
-            const value = max - (range * i / 4);
-            const y = top + chartHeight * i / 4;
+            const y = top + graphHeight * i / 4;
 
             ctx.beginPath();
             ctx.moveTo(left, y);
@@ -463,85 +570,73 @@ const CubsUI = (() => {
             ctx.stroke();
 
             ctx.textAlign = "right";
-            ctx.fillText(formatNumber(value), left - 9, y + 3);
+            ctx.fillText(
+                Number(max - range * i / 4).toLocaleString(undefined, {
+                    maximumFractionDigits: 1
+                }),
+                left - 9,
+                y + 3
+            );
         }
 
-        const type = chart.type || "bar";
-        const count = values.length;
-        const step = chartWidth / count;
-
-        if (type === "line") {
+        if (chart.type === "line") {
             ctx.beginPath();
 
             values.forEach((value, index) => {
                 const x = left + step * index + step / 2;
-                const y = top + chartHeight -
-                    ((value - min) / range) * chartHeight;
+                const y = top + graphHeight - ((value - min) / range) * graphHeight;
 
                 if (index === 0) ctx.moveTo(x, y);
                 else ctx.lineTo(x, y);
             });
 
-            ctx.strokeStyle = "#2563eb";
-            ctx.lineWidth = 2.7;
+            ctx.strokeStyle = "#287a5c";
+            ctx.lineWidth = 3;
             ctx.lineJoin = "round";
             ctx.stroke();
 
             values.forEach((value, index) => {
                 const x = left + step * index + step / 2;
-                const y = top + chartHeight -
-                    ((value - min) / range) * chartHeight;
+                const y = top + graphHeight - ((value - min) / range) * graphHeight;
 
                 ctx.beginPath();
                 ctx.arc(x, y, 3.5, 0, Math.PI * 2);
-                ctx.fillStyle = "#0d9488";
+                ctx.fillStyle = "#d58b45";
                 ctx.fill();
             });
         } else {
-            const barWidth = Math.max(4, Math.min(42, step * .58));
-            const zeroY = top + chartHeight -
-                ((0 - min) / range) * chartHeight;
+            const barWidth = Math.max(4, Math.min(42, step * .6));
+            const zeroY = top + graphHeight - ((0 - min) / range) * graphHeight;
 
             values.forEach((value, index) => {
                 const x = left + step * index + (step - barWidth) / 2;
-                const y = top + chartHeight -
-                    ((value - min) / range) * chartHeight;
+                const y = top + graphHeight - ((value - min) / range) * graphHeight;
 
-                ctx.fillStyle = index % 2 === 0 ? "#2563eb" : "#0d9488";
-                ctx.beginPath();
-                roundedRect(
-                    ctx,
-                    x,
-                    Math.min(y, zeroY),
-                    barWidth,
-                    Math.max(1, Math.abs(zeroY - y)),
-                    5
-                );
+                ctx.fillStyle = index % 2 ? "#4d9471" : "#d58b45";
+                roundedRect(ctx, x, Math.min(y, zeroY), barWidth,
+                    Math.max(1, Math.abs(zeroY - y)), 5);
                 ctx.fill();
             });
         }
 
-        ctx.fillStyle = "#718096";
-        ctx.font = "10px DM Sans, sans-serif";
+        ctx.fillStyle = "#78857e";
+        ctx.font = "10px Arial";
         ctx.textAlign = "center";
 
-        const labelEvery = Math.max(1, Math.ceil(count / 7));
+        const every = Math.max(1, Math.ceil(values.length / 7));
 
         labels.forEach((label, index) => {
-            if (index % labelEvery !== 0 && index !== count - 1) return;
-
+            if (index % every !== 0 && index !== labels.length - 1) return;
             const x = left + step * index + step / 2;
-            const text = String(label).length > 11
-                ? String(label).slice(0, 10) + "…"
+            const text = String(label).length > 12
+                ? String(label).slice(0, 11) + "…"
                 : String(label);
-
             ctx.fillText(text, x, height - 13);
         });
     }
 
     function roundedRect(ctx, x, y, width, height, radius) {
         const r = Math.min(radius, width / 2, height / 2);
-
         ctx.beginPath();
         ctx.moveTo(x + r, y);
         ctx.lineTo(x + width - r, y);
@@ -560,123 +655,41 @@ const CubsUI = (() => {
         if (!container) return;
 
         if (!chart || !Array.isArray(chart.values) || !chart.values.length) {
-            container.innerHTML = `
-                <div class="panel empty-state">
-                    Upload a dataset with numeric fields to create a visualization.
-                </div>
-            `;
+            container.innerHTML = `<div class="data-panel empty-state">
+                Upload a dataset with numeric fields to create visualizations.
+            </div>`;
             return;
         }
 
         container.innerHTML = `
-            <div class="panel">
-                <div class="panel-header">
+            <div class="data-panel">
+                <div class="panel-heading">
                     <div>
-                        <h2 class="section-heading">${escapeHTML(chart.title || "Primary visualization")}</h2>
-                        <p class="section-subtitle">
-                            ${escapeHTML(chart.description || "Dataset visualization")}
-                        </p>
+                        <span class="panel-eyebrow">DATA VISUALIZATION</span>
+                        <h2>${escapeHTML(chart.title || "Primary visualization")}</h2>
+                        <p>${escapeHTML(chart.description || "")}</p>
                     </div>
-                    <span class="panel-tag">${escapeHTML((chart.type || "BAR").toUpperCase())}</span>
                 </div>
-                <div class="chart-wrap">
-                    <canvas id="visualization-chart" style="width:100%;height:300px;"></canvas>
+                <div class="chart-wrap large-chart-wrap">
+                    <canvas id="visualization-chart"></canvas>
                 </div>
             </div>
         `;
 
-        const canvas = document.getElementById("visualization-chart");
-        if (!canvas) return;
+        requestAnimationFrame(() => {
+            const canvas = document.getElementById("visualization-chart");
+            if (!canvas) return;
 
-        const rect = canvas.getBoundingClientRect();
-        const ratio = window.devicePixelRatio || 1;
-        canvas.width = rect.width * ratio;
-        canvas.height = 300 * ratio;
+            const width = canvas.clientWidth;
+            const height = 310;
+            const ratio = window.devicePixelRatio || 1;
 
-        const ctx = canvas.getContext("2d");
-        ctx.scale(ratio, ratio);
+            canvas.width = width * ratio;
+            canvas.height = height * ratio;
 
-        drawStandaloneChart(ctx, rect.width, 300, chart);
-    }
-
-    function drawStandaloneChart(ctx, width, height, chart) {
-        const values = chart.values.map(Number).filter(Number.isFinite);
-        if (!values.length) return;
-
-        const labels = chart.labels || values.map((_, i) => String(i + 1));
-        const left = 50;
-        const right = 20;
-        const top = 20;
-        const bottom = 40;
-        const graphWidth = width - left - right;
-        const graphHeight = height - top - bottom;
-        const min = Math.min(0, ...values);
-        const max = Math.max(1, ...values);
-        const range = max - min || 1;
-
-        ctx.clearRect(0, 0, width, height);
-        ctx.font = "11px DM Sans, sans-serif";
-        ctx.fillStyle = "#8190a3";
-        ctx.strokeStyle = "#edf1f5";
-
-        for (let i = 0; i <= 4; i++) {
-            const y = top + graphHeight * i / 4;
-            ctx.beginPath();
-            ctx.moveTo(left, y);
-            ctx.lineTo(width - right, y);
-            ctx.stroke();
-
-            ctx.textAlign = "right";
-            ctx.fillText(formatNumber(max - range * i / 4), left - 10, y + 4);
-        }
-
-        const step = graphWidth / values.length;
-
-        if (chart.type === "line") {
-            ctx.beginPath();
-
-            values.forEach((value, index) => {
-                const x = left + step * index + step / 2;
-                const y = top + graphHeight -
-                    ((value - min) / range) * graphHeight;
-
-                if (index === 0) ctx.moveTo(x, y);
-                else ctx.lineTo(x, y);
-            });
-
-            ctx.strokeStyle = "#2563eb";
-            ctx.lineWidth = 3;
-            ctx.stroke();
-        } else {
-            const barWidth = Math.max(4, Math.min(48, step * .6));
-            const zeroY = top + graphHeight - ((0 - min) / range) * graphHeight;
-
-            values.forEach((value, index) => {
-                const x = left + step * index + (step - barWidth) / 2;
-                const y = top + graphHeight -
-                    ((value - min) / range) * graphHeight;
-
-                ctx.fillStyle = index % 2 ? "#0d9488" : "#2563eb";
-                roundedRect(ctx, x, Math.min(y, zeroY), barWidth,
-                    Math.max(1, Math.abs(zeroY - y)), 5);
-                ctx.fill();
-            });
-        }
-
-        ctx.fillStyle = "#718096";
-        ctx.font = "10px DM Sans, sans-serif";
-        ctx.textAlign = "center";
-
-        const every = Math.max(1, Math.ceil(values.length / 8));
-
-        labels.forEach((label, index) => {
-            if (index % every === 0 || index === labels.length - 1) {
-                ctx.fillText(
-                    String(label).slice(0, 12),
-                    left + step * index + step / 2,
-                    height - 12
-                );
-            }
+            const ctx = canvas.getContext("2d");
+            ctx.scale(ratio, ratio);
+            drawChartOnCanvas(ctx, width, height, chart);
         });
     }
 
@@ -690,16 +703,15 @@ const CubsUI = (() => {
         const columns = currentData.columns || [];
         const rows = currentData.rows || [];
 
-        let filtered = rows.filter(row => {
-            const text = columns.map(column => row[column] ?? "").join(" ").toLowerCase();
-            return text.includes(query.toLowerCase());
-        });
+        let filtered = rows.filter(row =>
+            columns.map(column => row[column] ?? "")
+                .join(" ").toLowerCase().includes(query.toLowerCase())
+        );
 
         if (sortColumn) {
             filtered.sort((a, b) => {
                 const first = a[sortColumn];
                 const second = b[sortColumn];
-
                 const aNum = Number(first);
                 const bNum = Number(second);
 
@@ -708,45 +720,32 @@ const CubsUI = (() => {
                     return (aNum - bNum) * sortDirection;
                 }
 
-                return String(first ?? "").localeCompare(
-                    String(second ?? "")
-                ) * sortDirection;
+                return String(first ?? "").localeCompare(String(second ?? "")) *
+                    sortDirection;
             });
         }
 
-        filteredRows = filtered;
-
-        head.innerHTML = `
-            <tr>
-                ${columns.map(column => `
-                    <th>
-                        <button class="sort-button" data-sort="${escapeHTML(column)}">
-                            ${escapeHTML(column)}
-                            ${sortColumn === column ? (sortDirection === 1 ? " ↑" : " ↓") : ""}
-                        </button>
-                    </th>
-                `).join("")}
-            </tr>
-        `;
+        head.innerHTML = `<tr>${columns.map(column => `
+            <th><button class="sort-button" data-sort="${escapeHTML(column)}">
+                ${escapeHTML(column)}
+                ${sortColumn === column ? (sortDirection === 1 ? " ↑" : " ↓") : ""}
+            </button></th>
+        `).join("")}</tr>`;
 
         body.innerHTML = filtered.slice(0, 500).map(row => `
-            <tr>
-                ${columns.map(column => `
-                    <td>${escapeHTML(row[column] ?? "—")}</td>
-                `).join("")}
-            </tr>
+            <tr>${columns.map(column => `
+                <td>${escapeHTML(row[column] ?? "—")}</td>
+            `).join("")}</tr>
         `).join("");
 
         if (!filtered.length) {
-            body.innerHTML = `
-                <tr><td colspan="${Math.max(columns.length, 1)}"
-                    class="empty-state">No matching records found.</td></tr>
-            `;
+            body.innerHTML = `<tr><td colspan="${Math.max(columns.length, 1)}">
+                No matching records found.
+            </td></tr>`;
         }
 
         if (count) {
-            count.textContent =
-                `${filtered.length.toLocaleString()} records` +
+            count.textContent = `${filtered.length.toLocaleString()} records` +
                 (filtered.length > 500 ? " · showing first 500" : "");
         }
 
@@ -754,9 +753,8 @@ const CubsUI = (() => {
             button.addEventListener("click", () => {
                 const column = button.dataset.sort;
 
-                if (sortColumn === column) {
-                    sortDirection *= -1;
-                } else {
+                if (sortColumn === column) sortDirection *= -1;
+                else {
                     sortColumn = column;
                     sortDirection = 1;
                 }
@@ -771,36 +769,28 @@ const CubsUI = (() => {
         if (!container) return;
 
         if (!methodology) {
-            container.innerHTML = `
-                <div class="methodology-block">
-                    <h3>Analysis methodology</h3>
-                    <p>Methodology information will appear after the dataset is analyzed.</p>
-                </div>
-            `;
+            container.innerHTML = `<div class="data-panel">
+                <h2>Analysis methodology</h2>
+                <p>Methodology information will appear after the dataset is analyzed.</p>
+            </div>`;
             return;
         }
 
-        const sections = Array.isArray(methodology)
-            ? methodology
-            : [methodology];
+        const sections = Array.isArray(methodology) ? methodology : [methodology];
 
         container.innerHTML = sections.map(section => {
             if (typeof section === "string") {
-                return `
-                    <div class="methodology-block">
-                        <p>${escapeHTML(section)}</p>
-                    </div>
-                `;
+                return `<div class="data-panel methodology-block"><p>${escapeHTML(section)}</p></div>`;
             }
 
             const details = Array.isArray(section.details)
-                ? `<ul>${section.details.map(item =>
-                    `<li>${escapeHTML(item)}</li>`).join("")}</ul>`
+                ? `<ul>${section.details.map(item => `<li>${escapeHTML(item)}</li>`).join("")}</ul>`
                 : "";
 
             return `
-                <div class="methodology-block">
-                    <h3>${escapeHTML(section.title || "Analysis details")}</h3>
+                <div class="data-panel methodology-block">
+                    <span class="panel-eyebrow">ANALYSIS NOTES</span>
+                    <h2>${escapeHTML(section.title || "Analysis details")}</h2>
                     <p>${escapeHTML(section.text || section.description || "")}</p>
                     ${details}
                 </div>
@@ -808,10 +798,24 @@ const CubsUI = (() => {
         }).join("");
     }
 
-    function formatNumber(value) {
-        return Number(value).toLocaleString(undefined, {
-            maximumFractionDigits: 1
-        });
+    function renderConclusion(data) {
+        const text = document.getElementById("conclusion-text");
+        const findings = document.getElementById("summit-findings");
+
+        if (text) {
+            text.textContent = data.description ||
+                "The analysis brings together the most important patterns and observations from the dataset.";
+        }
+
+        if (findings) {
+            const items = (data.findings || []).map(normalizeFinding);
+            findings.innerHTML = items.slice(0, 3).map(item => `
+                <div class="summit-finding">
+                    <strong>${escapeHTML(item.title)}</strong>
+                    <p>${escapeHTML(item.text)}</p>
+                </div>
+            `).join("");
+        }
     }
 
     function escapeHTML(value) {
@@ -825,9 +829,5 @@ const CubsUI = (() => {
 
     document.addEventListener("DOMContentLoaded", mount);
 
-    return {
-        mount,
-        render,
-        showPage
-    };
+    return { mount, render, showPage };
 })();
